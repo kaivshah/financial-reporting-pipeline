@@ -1,0 +1,23 @@
+/* ============================================================
+   Box Job: BOX_FIN_MONTHLY_REPORTING
+   ------------------------------------------------------------
+   Orchestrates the month-end financial reporting pipeline:
+   extract -> validate -> aggregate -> reconcile, with a failure
+   branch that pages on-call instead of retrying blindly.
+
+   Child jobs are defined in 01-05_*.jil and reference this box
+   via box_name. Load order: this file first, then 01-05.
+   ============================================================ */
+
+insert_job: BOX_FIN_MONTHLY_REPORTING   job_type: BOX
+box_name:
+condition:
+description: "Month-end financial reporting pipeline - extract, validate, aggregate, reconcile"
+run_calendar: bank_business_days
+owner: etl_svc_acct
+permission: gx,wx
+std_out_file: "/logs/autosys/box_fin_monthly_reporting.$AUTO_JOB_NAME.out"
+std_err_file: "/logs/autosys/box_fin_monthly_reporting.$AUTO_JOB_NAME.err"
+alarm_if_fail: 1
+send_notification: 1
+notification_emails: "data-eng-oncall@bank.example.com"

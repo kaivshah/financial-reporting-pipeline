@@ -1,0 +1,21 @@
+/* ============================================================
+   Job: JOB_EXT_TRANSACTIONS_DAILY
+   Runs DataStage job EXT_TRANSACTIONS_DAILY via dsjob CLI.
+   No upstream dependency within the box - this is the entry
+   point, gated only by run_calendar and start_times.
+   ============================================================ */
+
+insert_job: JOB_EXT_TRANSACTIONS_DAILY   job_type: CMD
+box_name: BOX_FIN_MONTHLY_REPORTING
+command: /opt/IBM/InformationServer/Server/DSEngine/bin/dsjob -run -jobstatus -param RUN_DATE=$AUTO_RUN_DATE PROJECT_FIN_RPT EXT_TRANSACTIONS_DAILY
+machine: dstage_engine_01
+owner: etl_svc_acct
+permission: gx,wx
+run_calendar: bank_business_days
+start_times: "22:00"
+std_out_file: "/logs/autosys/ext_transactions.$AUTO_JOB_NAME.$AUTO_RUN_DATE.out"
+std_err_file: "/logs/autosys/ext_transactions.$AUTO_JOB_NAME.$AUTO_RUN_DATE.err"
+alarm_if_fail: 1
+max_run_alarm: 45
+n_retrys: 1
+retry_success_exit_codes: 0

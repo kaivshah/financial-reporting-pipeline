@@ -1,0 +1,20 @@
+/* ============================================================
+   Job: JOB_AGG_MONTHLY_REPORT
+   Runs DataStage job AGG_MONTHLY_REPORT. Uses run_calendar:
+   bank_month_end so it only fires on the last business day of
+   the month, even though the box's daily jobs (extract/validate)
+   run every business day to keep staged data current.
+   ============================================================ */
+
+insert_job: JOB_AGG_MONTHLY_REPORT   job_type: CMD
+box_name: BOX_FIN_MONTHLY_REPORTING
+command: /opt/IBM/InformationServer/Server/DSEngine/bin/dsjob -run -jobstatus -param RUN_DATE=$AUTO_RUN_DATE PROJECT_FIN_RPT AGG_MONTHLY_REPORT
+machine: dstage_engine_01
+owner: etl_svc_acct
+permission: gx,wx
+condition: success(JOB_VAL_TXN_QUALITY)
+run_calendar: bank_month_end
+std_out_file: "/logs/autosys/agg_monthly_report.$AUTO_JOB_NAME.$AUTO_RUN_DATE.out"
+std_err_file: "/logs/autosys/agg_monthly_report.$AUTO_JOB_NAME.$AUTO_RUN_DATE.err"
+alarm_if_fail: 1
+max_run_alarm: 60

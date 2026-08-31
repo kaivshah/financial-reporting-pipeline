@@ -1,0 +1,9 @@
+staged/
+validated/
+reports/
+control/
+logs/*.out
+logs/*.err
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,19 @@
+/* ============================================================
+   Job: JOB_RECON_SRC_TGT
+   Runs DataStage job RECON_SRC_TGT. This is the job whose exit
+   code the whole box's success/failure ultimately hinges on -
+   see JOB_ALERT_ON_FAILURE for the failure branch.
+   ============================================================ */
+
+insert_job: JOB_RECON_SRC_TGT   job_type: CMD
+box_name: BOX_FIN_MONTHLY_REPORTING
+command: /opt/IBM/InformationServer/Server/DSEngine/bin/dsjob -run -jobstatus -param RUN_DATE=$AUTO_RUN_DATE PROJECT_FIN_RPT RECON_SRC_TGT
+machine: dstage_engine_01
+owner: etl_svc_acct
+permission: gx,wx
+condition: success(JOB_AGG_MONTHLY_REPORT)
+run_calendar: bank_month_end
+std_out_file: "/logs/autosys/recon_src_tgt.$AUTO_JOB_NAME.$AUTO_RUN_DATE.out"
+std_err_file: "/logs/autosys/recon_src_tgt.$AUTO_JOB_NAME.$AUTO_RUN_DATE.err"
+alarm_if_fail: 1
+max_run_alarm: 15

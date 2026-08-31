@@ -1,0 +1,20 @@
+/* ============================================================
+   Job: JOB_VAL_TXN_QUALITY
+   Runs DataStage job VAL_TXN_QUALITY. Gated on the extract job
+   succeeding - condition is evaluated against same-day status
+   only (default Autosys behavior), so a stale prior-day success
+   can't satisfy this dependency.
+   ============================================================ */
+
+insert_job: JOB_VAL_TXN_QUALITY   job_type: CMD
+box_name: BOX_FIN_MONTHLY_REPORTING
+command: /opt/IBM/InformationServer/Server/DSEngine/bin/dsjob -run -jobstatus -param RUN_DATE=$AUTO_RUN_DATE PROJECT_FIN_RPT VAL_TXN_QUALITY
+machine: dstage_engine_01
+owner: etl_svc_acct
+permission: gx,wx
+condition: success(JOB_EXT_TRANSACTIONS_DAILY)
+run_calendar: bank_business_days
+std_out_file: "/logs/autosys/val_txn_quality.$AUTO_JOB_NAME.$AUTO_RUN_DATE.out"
+std_err_file: "/logs/autosys/val_txn_quality.$AUTO_JOB_NAME.$AUTO_RUN_DATE.err"
+alarm_if_fail: 1
+max_run_alarm: 30

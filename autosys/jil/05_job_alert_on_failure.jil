@@ -1,0 +1,21 @@
+/* ============================================================
+   Job: JOB_ALERT_ON_FAILURE
+   Fires if ANY stage in the box fails - pages on-call rather
+   than auto-retrying, since a data-quality/reconciliation
+   failure needs a human to look at *why* before the next
+   attempt (see datastage/job_design/04_RECON_SRC_TGT.md,
+   "Failure routing"). Deliberately has no n_retrys.
+   ============================================================ */
+
+insert_job: JOB_ALERT_ON_FAILURE   job_type: CMD
+box_name: BOX_FIN_MONTHLY_REPORTING
+command: /opt/scripts/page_oncall.sh --pipeline BOX_FIN_MONTHLY_REPORTING --run-date $AUTO_RUN_DATE
+machine: dstage_engine_01
+owner: etl_svc_acct
+permission: gx,wx
+condition: failure(JOB_EXT_TRANSACTIONS_DAILY) or failure(JOB_VAL_TXN_QUALITY) or failure(JOB_AGG_MONTHLY_REPORT) or failure(JOB_RECON_SRC_TGT)
+std_out_file: "/logs/autosys/alert_on_failure.$AUTO_JOB_NAME.$AUTO_RUN_DATE.out"
+std_err_file: "/logs/autosys/alert_on_failure.$AUTO_JOB_NAME.$AUTO_RUN_DATE.err"
+alarm_if_fail: 1
+send_notification: 1
+notification_emails: "data-eng-oncall@bank.example.com"

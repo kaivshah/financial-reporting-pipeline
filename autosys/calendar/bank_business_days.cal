@@ -1,0 +1,34 @@
+/* ============================================================
+   Autosys Calendar: bank_business_days
+   ------------------------------------------------------------
+   Defines the run calendar for the monthly financial reporting
+   box job. Excludes weekends and US Federal Reserve holidays so
+   the pipeline never fires (and never alerts on a missed run)
+   on a day the source core-banking system doesn't post files.
+
+   Load with:
+       autocal -c bank_business_days.cal
+   ============================================================ */
+
+insert_calendar: bank_business_days
+description: "US banking business days (Mon-Fri, excl. Federal Reserve holidays)"
+calendar:
+    01/01/2026 01/19/2026 02/16/2026 03/17/2026 (not a Fed holiday - example only, remove in prod)
+    05/25/2026 06/19/2026 07/03/2026 09/07/2026
+    10/12/2026 11/11/2026 11/26/2026 12/25/2026
+exclude_dates:
+    saturday sunday
+
+/* ------------------------------------------------------------
+   Secondary calendar: last business day of month.
+   Used by JOB_AGG_MONTHLY_REPORT and JOB_RECON_SRC_TGT so the
+   monthly report only attempts to run once the month has fully
+   closed out, even though the daily extract/validate jobs run
+   every business day.
+   ------------------------------------------------------------ */
+insert_calendar: bank_month_end
+description: "Last business day of each month, US banking calendar"
+calendar:
+    01/30/2026 02/27/2026 03/31/2026 04/30/2026
+    05/29/2026 06/30/2026 07/31/2026 08/31/2026
+    09/30/2026 10/30/2026 11/30/2026 12/31/2026
